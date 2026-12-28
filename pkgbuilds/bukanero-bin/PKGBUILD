@@ -1,0 +1,19 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=bukanero-bin
+pkgver=1.0.2
+pkgrel=1
+pkgdesc='IPTV player for Linux (Bukanero)'
+arch=('x86_64')
+url='https://github.com/julianocgil/bukanero'
+license=('custom')
+depends=('glibc' 'gcc-libs' 'glib2' 'gtk3' 'libepoxy' 'libglvnd' 'mpv')
+provides=('bukanero')
+conflicts=('bukanero')
+options=('!strip' '!debug' '!emptydirs')
+source=("bukanero_${pkgver}_amd64.deb::${url}/releases/download/v${pkgver}/bukanero_${pkgver}_amd64.deb")
+sha256sums=('7afb1ee4386906f95791554075be0a17bfce91c8fbbf357de8b179b185da5ca8')
+
+package() {
+  bsdtar -xf "bukanero_${pkgver}_amd64.deb" data.tar.zst
+  bsdtar -xf data.tar.zst -C "${pkgdir}"
+}

@@ -41,6 +41,7 @@ jobs:
             "kaku-board-arch:main:kaku-board"
             "openboard-arch:main:openboard"
             "pj-domina-rf-git-setup-arch:master:git-setup"
+            "bukanero-arch:main:bukanero-bin"
           )
 
           changed=false
