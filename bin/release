@@ -16,9 +16,10 @@
 # construye lo que cambio de pkgver/pkgrel.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PAGES_URL="${PAGES_URL:-https://robert-flo.github.io/omarchy-personal-repo/stable/x86_64}"
-
-REPO_SLUG="${REPO_SLUG:-robert-flo/omarchy-personal-repo}"
+# shellcheck source=lib/repo-env.sh
+source "$ROOT/bin/lib/repo-env.sh"
+REPO_SLUG="$(resolve_repo_slug "$ROOT")"
+PAGES_URL="$(resolve_pages_url "$ROOT")"
 ENGINE="${CONTAINER_ENGINE:-docker}"
 IMAGE="${IMAGE:-archlinux:base-devel}"
 BIG_BYTES=$((90*1024*1024))

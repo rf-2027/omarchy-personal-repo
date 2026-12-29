@@ -31,25 +31,17 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Mapeo: "<repo-arch>:<branch>:<pkgbuilds-subdir>"
-          repos=(
-            "ravn-git-bare-clone-arch:main:ravn-git-bare-clone"
-            "ravn-trio-arch:main:ravn-trio"
-            "ravn-webapps-arch:master:ravn-webapps"
-            "ravn-home-niri-arch:main:ravn-home-niri"
-            "kaku-herdr-arch:main:kaku-herdr"
-            "kaku-board-arch:main:kaku-board"
-            "openboard-arch:main:openboard"
-            "pj-domina-rf-git-setup-arch:master:git-setup"
-            "bukanero-arch:main:bukanero-bin"
-          )
+          # shellcheck source=bin/lib/sync-repos.sh
+          source bin/lib/sync-repos.sh
+          entries="$(read_sync_repos config/sync-arch-pkgbuilds.json)"
+          mapfile -t repos <<<"$entries"
 
           changed=false
           for entry in "${repos[@]}"; do
-            IFS=':' read -r repo branch dir <<<"$entry"
+            IFS=':' read -r owner repo branch dir <<<"$entry"
             dest="pkgbuilds/$dir"
             tmp="$(mktemp)"
-            url="https://raw.githubusercontent.com/robert-flo/${repo}/${branch}/PKGBUILD"
+            url="https://raw.githubusercontent.com/${owner}/${repo}/${branch}/PKGBUILD"
             if ! curl -fsSL "$url" -o "$tmp"; then
               echo "::warning::No se pudo descargar $url"
               rm -f "$tmp"
