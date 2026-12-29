@@ -44,7 +44,7 @@ if REPO_SLUG='' PAGES_URL='' GITHUB_REPOSITORY='' resolve_repo_slug "$tmp/nogit"
 fi
 
 # 5. Manifiesto real conserva las 9 entradas exactas (repo:branch:package).
-expected=$'robert-flo:ravn-git-bare-clone-arch:main:ravn-git-bare-clone\nrobert-flo:ravn-trio-arch:main:ravn-trio\nrobert-flo:ravn-webapps-arch:master:ravn-webapps\nrobert-flo:ravn-home-niri-arch:main:ravn-home-niri\nrobert-flo:kaku-herdr-arch:main:kaku-herdr\nrobert-flo:kaku-board-arch:main:kaku-board\nrobert-flo:openboard-arch:main:openboard\nrobert-flo:pj-domina-rf-git-setup-arch:master:git-setup\nrobert-flo:bukanero-arch:main:bukanero-bin'
+expected=$'robert-flo:ravn-git-bare-clone-arch:main:ravn-git-bare-clone\nrobert-flo:aur-trio-arch:main:ravn-trio\nrobert-flo:ravn-webapps-arch:master:ravn-webapps\nrobert-flo:ravn-home-niri-arch:main:ravn-home-niri\nrobert-flo:kaku-herdr-arch:main:kaku-herdr\nrobert-flo:kaku-board-arch:main:kaku-board\nrobert-flo:openboard-arch:main:openboard\nrobert-flo:pj-domina-rf-git-setup-arch:master:git-setup\nrobert-flo:bukanero-arch:main:bukanero-bin'
 got_entries="$(read_sync_repos "$ROOT/config/sync-arch-pkgbuilds.json")"
 assert_eq "$got_entries" "$expected" "entradas de config/sync-arch-pkgbuilds.json"
 

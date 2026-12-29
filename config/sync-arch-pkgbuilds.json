@@ -7,7 +7,7 @@
       "package": "ravn-git-bare-clone"
     },
     {
-      "repo": "ravn-trio-arch",
+      "repo": "aur-trio-arch",
       "branch": "main",
       "package": "ravn-trio"
     },
