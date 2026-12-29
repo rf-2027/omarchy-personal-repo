@@ -1,0 +1,50 @@
+{
+  "default_owner": "robert-flo",
+  "repos": [
+    {
+      "repo": "ravn-git-bare-clone-arch",
+      "branch": "main",
+      "package": "ravn-git-bare-clone"
+    },
+    {
+      "repo": "ravn-trio-arch",
+      "branch": "main",
+      "package": "ravn-trio"
+    },
+    {
+      "repo": "ravn-webapps-arch",
+      "branch": "master",
+      "package": "ravn-webapps"
+    },
+    {
+      "repo": "ravn-home-niri-arch",
+      "branch": "main",
+      "package": "ravn-home-niri"
+    },
+    {
+      "repo": "kaku-herdr-arch",
+      "branch": "main",
+      "package": "kaku-herdr"
+    },
+    {
+      "repo": "kaku-board-arch",
+      "branch": "main",
+      "package": "kaku-board"
+    },
+    {
+      "repo": "openboard-arch",
+      "branch": "main",
+      "package": "openboard"
+    },
+    {
+      "repo": "pj-domina-rf-git-setup-arch",
+      "branch": "master",
+      "package": "git-setup"
+    },
+    {
+      "repo": "bukanero-arch",
+      "branch": "main",
+      "package": "bukanero-bin"
+    }
+  ]
+}

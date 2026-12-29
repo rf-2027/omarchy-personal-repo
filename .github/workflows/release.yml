@@ -41,7 +41,9 @@ jobs:
       - name: Lint
         run: |
           exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
-          bash -n bin/release && bash -n bin/pin-omarchy && bash -n bin/prune-assets && bash -n .github/actions/ci-report/ci-report.sh
+          bash -n bin/release && bash -n bin/pin-omarchy && bash -n bin/prune-assets && bash -n .github/actions/ci-report/ci-report.sh && bash -n bin/lib/repo-env.sh && bash -n bin/lib/sync-repos.sh
+          jq empty config/sync-arch-pkgbuilds.json
+          bash test/repo-env-and-sync.sh
           [[ "${{ inputs.force_fail }}" != job ]] || { echo "::error::fallo forzado por workflow_dispatch (force_fail=job)"; exit 1; }
       - name: Dry-run
         if: github.event_name == 'pull_request' || inputs.dry_run
@@ -74,7 +76,9 @@ jobs:
         if: github.event_name != 'pull_request' && !inputs.dry_run
         run: |
           exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
-          base=https://robert-flo.github.io/omarchy-personal-repo/stable/x86_64
+          source bin/lib/repo-env.sh
+          base="$(resolve_pages_url .)"
+          echo "==> validando Pages en $base"
           want="$(tar -xOf "$RUNNER_TEMP/out/stable/x86_64/omarchy-personal.db" --wildcards '*/desc' | awk '/^%FILENAME%$/{getline;print}' | sort)"
           for i in $(seq 1 45); do
             got="$(curl -fsSL "$base/omarchy-personal.db" 2>/dev/null | tar -xOf - --zstd --wildcards '*/desc' 2>/dev/null | awk '/^%FILENAME%$/{getline;print}' | sort || true)"
