@@ -43,8 +43,8 @@ if REPO_SLUG='' PAGES_URL='' GITHUB_REPOSITORY='' resolve_repo_slug "$tmp/nogit"
   exit 1
 fi
 
-# 5. Manifiesto real conserva las 9 entradas exactas (repo:branch:package).
-expected=$'robert-flo:ravn-git-bare-clone-arch:main:ravn-git-bare-clone\nrobert-flo:aur-trio-arch:main:ravn-trio\nrobert-flo:ravn-webapps-arch:master:ravn-webapps\nrobert-flo:ravn-home-niri-arch:main:ravn-home-niri\nrobert-flo:kaku-herdr-arch:main:kaku-herdr\nrobert-flo:kaku-board-arch:main:kaku-board\nrobert-flo:openboard-arch:main:openboard\nrobert-flo:pj-domina-rf-git-setup-arch:master:git-setup\nrobert-flo:bukanero-arch:main:bukanero-bin'
+# 5. Manifiesto real conserva las 20 entradas exactas (9 originales + 11 dúos Arch).
+expected=$'robert-flo:ravn-git-bare-clone-arch:main:ravn-git-bare-clone\nrobert-flo:aur-trio-arch:main:ravn-trio\nrobert-flo:ravn-webapps-arch:master:ravn-webapps\nrobert-flo:ravn-home-niri-arch:main:ravn-home-niri\nrobert-flo:kaku-herdr-arch:main:kaku-herdr\nrobert-flo:kaku-board-arch:main:kaku-board\nrobert-flo:openboard-arch:main:openboard\nrobert-flo:pj-domina-rf-git-setup-arch:master:git-setup\nrobert-flo:bukanero-arch:main:bukanero-bin\nrobert-flo:aur-workstation-converge-arch:main:workstation-converge\nrobert-flo:aur-stack-update-arch:main:rf-stack-update\nrobert-flo:aur-forkhub-arch:main:forkhub\nrobert-flo:aur-shared_dir-arch:master:shared_dir\nrobert-flo:aur-google-dev-arch:main:google-dev\nrobert-flo:aur-synchub-arch:main:synchub\nrobert-flo:aur-secrets-arch:main:aur-secrets\nrobert-flo:aur-yt-tools-arch:main:aur-yt-tools\nrobert-flo:aur-vscode-config-arch:main:vscode-config\nrobert-flo:aur-night-shutdown-arch:main:rf-night-shutdown\nrobert-flo:aur-brief-table-arch:main:brief-table'
 got_entries="$(read_sync_repos "$ROOT/config/sync-arch-pkgbuilds.json")"
 assert_eq "$got_entries" "$expected" "entradas de config/sync-arch-pkgbuilds.json"
 
