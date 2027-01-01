@@ -1,7 +1,7 @@
 pkgname=workstation-converge
 pkgver=0.2.0
-pkgrel=16
-_commit='9791d2297675fb8334e6fd6e11740763194eb41e'
+pkgrel=17
+_commit=fcfb4bf85a8a20a636d546c988c7c08060564bf5
 pkgdesc='Modular, parameterized, layered workstation convergence engine (layers 01-07)'
 arch=('any')
 url='https://github.com/robert-flo/aur-workstation-converge'
@@ -24,7 +24,7 @@ optdepends=(
 source=(
   "${pkgname}-${_commit}.tar.gz::${url}/archive/${_commit}.tar.gz"
 )
-sha256sums=('e09b571aa82a126c3a7fe811182b22f37c40d24324cf7871a94d756a84620467')
+sha256sums=('76966eb14234b792608fae7815943587156fd4cbd9e08ea3668d46d22afaf8c9')
 
 package() {
   local source_dir="${srcdir}/aur-${pkgname}-${_commit}"
