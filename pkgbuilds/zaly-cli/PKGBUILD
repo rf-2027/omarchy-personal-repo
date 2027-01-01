@@ -1,0 +1,20 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=zaly-cli
+pkgver=0.19.0
+pkgrel=1
+pkgdesc='Zaly CLI (@zaly/cli)'
+arch=('x86_64')
+url='https://www.npmjs.com/package/@zaly/cli'
+license=('custom')
+depends=('nodejs')
+makedepends=('npm')
+options=('!strip' '!debug')
+noextract=("zaly-cli-${pkgver}.tgz")
+source=("zaly-cli-${pkgver}.tgz::https://registry.npmjs.org/@zaly/cli/-/cli-${pkgver}.tgz")
+sha256sums=('a4d0f4390d30afe72cbb3bab21e97bd57dbdefd47c97a0cec859585860443544')
+
+package() {
+  npm install -g --no-audit --no-fund --cache "${srcdir}/npm-cache" --prefix "${pkgdir}/usr" "${srcdir}/zaly-cli-${pkgver}.tgz"
+  find "${pkgdir}/usr" -type d -exec chmod 755 {} +
+  chown -R root:root "${pkgdir}"
+}

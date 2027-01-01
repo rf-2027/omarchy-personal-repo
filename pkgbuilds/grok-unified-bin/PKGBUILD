@@ -1,0 +1,21 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=grok-unified-bin
+pkgver=2.0.31
+pkgrel=1
+pkgdesc='Grok Build unified CLI and agent-host daemon'
+arch=('x86_64')
+url='https://x.ai/cli/unified'
+license=('custom')
+conflicts=('grok-cli')
+options=('!strip' '!debug')
+noextract=("agent-host-${pkgver}-linux-x86_64")
+source=("agent-host-${pkgver}-linux-x86_64::https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-${pkgver}-linux-x86_64")
+sha256sums=('096dcc26c625c745dc045761b5ca3025c2c95b954f049af1de4b4af6ec6287fc')
+
+package() {
+  install -Dm755 "${srcdir}/agent-host-${pkgver}-linux-x86_64" "${pkgdir}/usr/lib/grok/agent-host"
+  install -dm755 "${pkgdir}/usr/bin"
+  for bin in agent-host grok agent gork; do
+    ln -s /usr/lib/grok/agent-host "${pkgdir}/usr/bin/${bin}"
+  done
+}

@@ -1,0 +1,20 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=ticktick-cli
+pkgver=0.1.16
+pkgrel=1
+pkgdesc='TickTick CLI (@ticktick/ticktick-cli)'
+arch=('any')
+url='https://www.npmjs.com/package/@ticktick/ticktick-cli'
+license=('MIT')
+depends=('nodejs')
+makedepends=('npm')
+options=('!strip' '!debug')
+noextract=("ticktick-cli-${pkgver}.tgz")
+source=("ticktick-cli-${pkgver}.tgz::https://registry.npmjs.org/@ticktick/ticktick-cli/-/ticktick-cli-${pkgver}.tgz")
+sha256sums=('2e0ddb934cb92c43f20c731d2eb759e9c105ec453fafde0994c60796ed7813d8')
+
+package() {
+  npm install -g --no-audit --no-fund --cache "${srcdir}/npm-cache" --prefix "${pkgdir}/usr" "${srcdir}/ticktick-cli-${pkgver}.tgz"
+  find "${pkgdir}/usr" -type d -exec chmod 755 {} +
+  chown -R root:root "${pkgdir}"
+}
