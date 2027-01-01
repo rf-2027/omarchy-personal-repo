@@ -1,0 +1,25 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=torrential-bin
+pkgver=0.9.4
+pkgrel=1
+pkgdesc='Fast CLI and daemon torrent client (nexxeln/torrential)'
+arch=('x86_64')
+url='https://github.com/nexxeln/torrential'
+license=('MIT')
+provides=('torrential')
+conflicts=('torrential')
+options=('!strip' '!debug')
+source=(
+  "torrential-${pkgver}-x86_64.tar.gz::${url}/releases/download/v${pkgver}/torrential-x86_64-unknown-linux-musl.tar.gz"
+  'torrential.service'
+)
+sha256sums=(
+  '00ccef2d628c56d86238dbf096c1ef3f4b3b31085739f223c32c768cb74397e7'
+  'SKIP'
+)
+
+package() {
+  install -Dm755 "${srcdir}/torrential" "${pkgdir}/usr/bin/torrential"
+  install -Dm644 "${srcdir}/torrential.service" "${pkgdir}/usr/lib/systemd/user/torrential.service"
+  [[ -f "${srcdir}/LICENSE" ]] && install -Dm644 "${srcdir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

@@ -1,0 +1,20 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=cloudflare-cf-cli
+pkgver=1.4.0
+pkgrel=1
+pkgdesc='Cloudflare official cf CLI'
+arch=('x86_64')
+url='https://www.npmjs.com/package/cf'
+license=('Apache-2.0')
+depends=('nodejs')
+makedepends=('npm')
+options=('!strip' '!debug')
+noextract=("cf-${pkgver}.tgz")
+source=("cf-${pkgver}.tgz::https://registry.npmjs.org/cf/-/cf-${pkgver}.tgz")
+sha256sums=('a7a2f64e0043575a95d843e843a4d09d23a216852ddc2ff5123383733ea90ec5')
+
+package() {
+  npm install -g --no-audit --no-fund --cache "${srcdir}/npm-cache" --prefix "${pkgdir}/usr" "${srcdir}/cf-${pkgver}.tgz"
+  find "${pkgdir}/usr" -type d -exec chmod 755 {} +
+  chown -R root:root "${pkgdir}"
+}

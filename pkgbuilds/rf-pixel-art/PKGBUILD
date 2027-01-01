@@ -1,0 +1,20 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=rf-pixel-art
+pkgver=1.0
+pkgrel=1
+pkgdesc='Shared pixel-art collection for pixfetch (alexsh-coder/quickshell-dots)'
+arch=('any')
+url='https://github.com/alexsh-coder/quickshell-dots'
+license=('custom')
+options=('!debug')
+source=("pixel-art-${pkgver}.zip::${url}/releases/download/v${pkgver}/pixel-art.zip")
+sha256sums=('a27dd4c6b6133d40cef29f9ff873c6a1a0f60d31692b6aeffbdce6a91d2400b2')
+
+package() {
+  local src="${srcdir}/pixel-art"
+  [[ -d "$src" ]] || src="${srcdir}"
+  install -dm755 "${pkgdir}/usr/share/pixel-art"
+  cp -a "${src}/." "${pkgdir}/usr/share/pixel-art/"
+  find "${pkgdir}/usr/share/pixel-art" -type d -exec chmod 755 {} +
+  find "${pkgdir}/usr/share/pixel-art" -type f -exec chmod 644 {} +
+}

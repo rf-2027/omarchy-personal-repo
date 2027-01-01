@@ -1,0 +1,24 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=mirasim-cli-bin
+pkgver=0.1.3
+pkgrel=1
+pkgdesc='Official Mira CLI (mirasim)'
+arch=('x86_64')
+url='https://mirasim.ai'
+license=('custom')
+depends=('glibc')
+provides=('mirasim')
+conflicts=('mirasim')
+options=('!strip' '!debug')
+source=("mirasim-linux-x64-${pkgver}.tar.xz::https://cdn-assets.mirasim.ai/mirasim/releases/v${pkgver}/mirasim-linux-x64.tar.xz")
+sha256sums=('d17cd3b9de66a96172694449c81054a678f7da191c730c5610be6837b1d5225b')
+
+package() {
+  install -dm755 "${pkgdir}/usr/lib/mirasim" "${pkgdir}/usr/bin"
+  install -Dm755 "${srcdir}/mirasim" "${pkgdir}/usr/lib/mirasim/mirasim"
+  [[ -f "${srcdir}/ccm" ]] && install -Dm755 "${srcdir}/ccm" "${pkgdir}/usr/lib/mirasim/ccm"
+  [[ -f "${srcdir}/ccm-runtime.json" ]] && install -Dm644 "${srcdir}/ccm-runtime.json" "${pkgdir}/usr/lib/mirasim/ccm-runtime.json"
+  [[ -d "${srcdir}/web" ]] && cp -a "${srcdir}/web" "${pkgdir}/usr/lib/mirasim/web"
+  [[ -d "${srcdir}/sandboxd" ]] && cp -a "${srcdir}/sandboxd" "${pkgdir}/usr/lib/mirasim/sandboxd"
+  ln -s /usr/lib/mirasim/mirasim "${pkgdir}/usr/bin/mirasim"
+}

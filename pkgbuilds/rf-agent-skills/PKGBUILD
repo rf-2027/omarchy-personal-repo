@@ -1,0 +1,26 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=rf-agent-skills
+_commit=53fc5d2cd39d71225603a7a1f96a780ab999c837
+pkgver=2027.01.01
+pkgrel=1
+pkgdesc='Global agent skills catalog (robert-flo/skills@personal)'
+arch=('any')
+url='https://github.com/robert-flo/skills'
+license=('MIT')
+depends=('bash')
+options=('!debug')
+source=("${pkgname}-${_commit}.tar.gz::${url}/archive/${_commit}.tar.gz")
+sha256sums=('e7a86bff0d8d116504f7513d962f7889f6d6f85d1dbcb2e1c1197688dbafc655')
+
+package() {
+  local src="${srcdir}/skills-${_commit}"
+  install -dm755 "${pkgdir}/usr/share/rf-skills" "${pkgdir}/usr/bin"
+  cp -a "${src}/skills" "${pkgdir}/usr/share/rf-skills/skills"
+  if [[ -d "${src}/scripts" ]]; then
+    cp -a "${src}/scripts" "${pkgdir}/usr/share/rf-skills/scripts"
+    find "${pkgdir}/usr/share/rf-skills/scripts" -type f -name '*.sh' -exec chmod 755 {} +
+  fi
+  if [[ -x "${pkgdir}/usr/share/rf-skills/scripts/link-skills.sh" ]]; then
+    ln -s /usr/share/rf-skills/scripts/link-skills.sh "${pkgdir}/usr/bin/rf-skills-link"
+  fi
+}

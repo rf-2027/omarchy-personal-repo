@@ -1,0 +1,22 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=devin-cli-bin
+pkgver=3000.18.13
+pkgrel=1
+pkgdesc='Official Devin CLI'
+arch=('x86_64')
+url='https://cli.devin.ai'
+license=('custom')
+depends=('glibc' 'gcc-libs')
+provides=('devin-cli')
+conflicts=('devin-cli')
+options=('!strip' '!debug')
+source=("devin-${pkgver}-x86_64-unknown-linux.tar.gz::https://static.devin.ai/cli/${pkgver}/devin-${pkgver}-x86_64-unknown-linux.tar.gz")
+sha256sums=('1edcb419fd3b1327624c2458d7d08db653a7619a6b57831076a7fe6c89f3589d')
+
+package() {
+  install -dm755 "${pkgdir}/usr/lib/devin" "${pkgdir}/usr/bin"
+  cp -a "${srcdir}/bin" "${srcdir}/libexec" "${srcdir}/share" "${pkgdir}/usr/lib/devin/"
+  chmod 755 "${pkgdir}/usr/lib/devin/bin/devin"
+  ln -s /usr/lib/devin/bin/devin "${pkgdir}/usr/bin/devin-cli"
+  ln -s /usr/lib/devin/bin/devin "${pkgdir}/usr/bin/devin"
+}

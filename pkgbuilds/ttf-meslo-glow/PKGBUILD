@@ -1,0 +1,17 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=ttf-meslo-glow
+pkgver=0.2.1
+pkgrel=1
+pkgdesc='Meslo Glow terminal font family'
+arch=('any')
+url='https://github.com/alibi85/meslo-glow'
+license=('Apache-2.0')
+options=('!debug')
+source=("MesloGlow-${pkgver}.zip::${url}/releases/download/v${pkgver}/MesloGlow.zip")
+sha256sums=('98014680c9e78caedad8f4e37d5dda5dcd3dbb1c771963a999b1eb8616acf4b9')
+
+package() {
+  install -dm755 "${pkgdir}/usr/share/fonts/TTF/MesloGlow"
+  find "${srcdir}" -maxdepth 2 -type f \( -iname '*.ttf' -o -iname '*.otf' \) \
+    -exec install -Dm644 -t "${pkgdir}/usr/share/fonts/TTF/MesloGlow" {} +
+}
