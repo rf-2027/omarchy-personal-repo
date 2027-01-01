@@ -90,9 +90,11 @@ for d in "$ROOT"/pkgbuilds/*/; do
   for f in $files; do
     if [[ -n "${PUB[$f]:-}" ]]; then
       echo "==> $name: reusa $f"
-      fetch "$f"; fetch "$f.sig"
-      if [[ $SIGN -eq 1 ]] && ! signed_by_current "$REPO/$f"; then
-        echo "==> $name: refirma $f con $GPG_KEY_ID"; sign "$REPO/$f"; RESIGNED+=("$f"); fi
+      fetch "$f"
+      if ! fetch "$f.sig" 2>/dev/null || { [[ $SIGN -eq 1 ]] && ! signed_by_current "$REPO/$f"; }; then
+        [[ $SIGN -eq 1 ]] || { echo "FAIL: falta $f.sig"; exit 1; }
+        echo "==> $name: (re)firma $f con $GPG_KEY_ID"; sign "$REPO/$f"; RESIGNED+=("$f")
+      fi
     else need=1; fi
   done
   [[ $need -eq 1 ]] || continue
@@ -179,7 +181,7 @@ for f in $BIG; do
   if ! grep -qx "$f" <<<"$existing"; then
     gh release upload pkg-stable -R "$REPO_SLUG" "$f"
   fi
-  if ! grep -qx "$f.sig" <<<"$existing" || printf '%s\n' "${BUILT[@]}" "${RESIGNED[@]}" | grep -Fqx -- "$f"; then
+  if ! grep -qx "$f.sig" <<<"$existing" || printf '%s\n' ${BUILT[@]+"${BUILT[@]}"} ${RESIGNED[@]+"${RESIGNED[@]}"} | grep -Fqx -- "$f"; then
     gh release upload pkg-stable -R "$REPO_SLUG" "$f.sig" --clobber
   fi
 done
