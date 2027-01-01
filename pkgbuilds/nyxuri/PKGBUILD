@@ -1,0 +1,43 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=nyxuri
+pkgver=4.0.0.alpha.2
+pkgrel=1
+_commit='99e12297ac3ef7ee303c0f6d62ded508f6e658e6'
+pkgdesc='Material You desktop suite — atomic deploy engine, plugin blueprints and Nyxuri Shell'
+arch=('any')
+url='https://github.com/rf-2027/PJ-NIRI-fo-nyxuri'
+license=('GPL-3.0-only')
+depends=('python')
+optdepends=(
+  'python-textual: interactive TUI panel'
+  'quickshell: Nyxuri Shell runtime'
+  'qt6-5compat: Nyxuri Shell visual effects'
+  'ttf-material-symbols-variable: Nyxuri Shell icon font'
+  'matugen: Nyxuri Shell wallpaper color extraction'
+)
+provides=('nyxuri' 'nyxuri-git')
+conflicts=('nyxuri-git')
+source=("${pkgname}-${_commit}.tar.gz::${url}/archive/${_commit}.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "PJ-NIRI-fo-nyxuri-${_commit}"
+
+  install -d "$pkgdir/usr/share/nyxuri"
+  cp -a nyxuri plugins CHANGELOG.md shell "$pkgdir/usr/share/nyxuri/"
+
+  rm -rf "$pkgdir/usr/share/nyxuri/shell/scripts/dev" \
+         "$pkgdir/usr/share/nyxuri/shell/AGENTS.md" \
+         "$pkgdir/usr/share/nyxuri/shell/README.md"
+
+  touch "$pkgdir/usr/share/nyxuri/.system-install"
+
+  install -d "$pkgdir/usr/bin"
+  ln -s ../share/nyxuri/nyxuri/launcher.sh "$pkgdir/usr/bin/nyxuri"
+  ln -s ../share/nyxuri/shell/nyxuri-shell "$pkgdir/usr/bin/nyxuri-shell"
+
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 shell/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-shell"
+
+  find "$pkgdir/usr/share/nyxuri" -type d -name '__pycache__' -prune -exec rm -rf {} +
+}

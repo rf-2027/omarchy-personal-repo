@@ -1,0 +1,25 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=clavis-fish-theme
+pkgver=0.1.0
+pkgrel=1
+_commit='7615db0726612d82364a30d7dd232a067c373c61'
+pkgdesc='Rust two-line capsule prompt for Fish 4.1+ (Clavis desktop flavor)'
+arch=('x86_64')
+url='https://github.com/rf-2027/PJ-NIRI-fo-clavis-fish-theme'
+license=('MIT')
+depends=('gcc-libs' 'glibc')
+makedepends=('rust')
+source=("${pkgname}-${_commit}.tar.gz::${url}/archive/${_commit}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "PJ-NIRI-fo-clavis-fish-theme-${_commit}"
+  export CARGO_HOME="$srcdir/.cargo"
+  cargo build --release --locked
+}
+
+package() {
+  cd "PJ-NIRI-fo-clavis-fish-theme-${_commit}"
+  install -Dm755 target/release/clavis-fish-theme "$pkgdir/usr/bin/clavis-fish-theme"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

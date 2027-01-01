@@ -1,0 +1,82 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=niri-edge
+pkgver=26.4.0
+pkgrel=1
+_commit='b14903b285ef68b28db9a77d929b5321fe8150f2'
+pkgdesc='Scrollable-tiling Wayland compositor (niri-edge personal fork)'
+arch=('x86_64')
+url='https://github.com/rf-2027/PJ-NIRI-fo-niri-edge'
+license=('GPL-3.0-or-later')
+depends=(
+  'cairo'
+  'glib2'
+  'glibc'
+  'hicolor-icon-theme'
+  'libdisplay-info'
+  'libinput'
+  'libpipewire'
+  'libxkbcommon'
+  'mesa'
+  'pango'
+  'pixman'
+  'seatd'
+  'systemd-libs'
+  'wayland'
+)
+makedepends=(
+  'rust'
+  'clang'
+  'pkgconf'
+  'cairo'
+  'glib2'
+  'libdisplay-info'
+  'libinput'
+  'libpipewire'
+  'libxkbcommon'
+  'mesa'
+  'pango'
+  'pixman'
+  'seatd'
+  'systemd-libs'
+  'wayland'
+)
+provides=('niri' 'wayland-compositor')
+conflicts=('niri')
+source=("${pkgname}-${_commit}.tar.gz::${url}/archive/${_commit}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "PJ-NIRI-fo-niri-edge-${_commit}"
+  export CARGO_HOME="$srcdir/.cargo"
+  export CARGO_NET_GIT_FETCH_WITH_CLI=true
+  cargo fetch --manifest-path Cargo.toml
+
+  local cargo_args=()
+  local ldi_ver
+  ldi_ver="$(pkg-config --modversion libdisplay-info 2>/dev/null || true)"
+  if [[ -n "$ldi_ver" ]] && (( $(vercmp "$ldi_ver" "0.4.0") >= 0 )); then
+    local reg_src
+    reg_src="$(find "$CARGO_HOME/registry/src" -maxdepth 2 -type d -name 'libdisplay-info-sys-0.3.0' | head -n1)"
+    if [[ -n "$reg_src" ]]; then
+      local patch_dir="$srcdir/.cargo-patches/libdisplay-info-sys-0.3.0"
+      mkdir -p "$srcdir/.cargo-patches"
+      rm -rf "$patch_dir"
+      cp -a "$reg_src" "$patch_dir"
+      sed -i 's/^version = ">= 0.1.0, < 0.4.0"$/version = ">= 0.1.0"/' "$patch_dir/Cargo.toml"
+      cargo_args+=(--config "patch.crates-io.libdisplay-info-sys.path=\"$patch_dir\"")
+    fi
+  fi
+
+  cargo "${cargo_args[@]}" build --release
+}
+
+package() {
+  cd "PJ-NIRI-fo-niri-edge-${_commit}"
+  install -Dm755 target/release/niri "$pkgdir/usr/bin/niri"
+  install -Dm755 resources/niri-session "$pkgdir/usr/bin/niri-session"
+  install -Dm644 resources/niri.desktop "$pkgdir/usr/share/wayland-sessions/niri.desktop"
+  install -Dm644 resources/niri-portals.conf "$pkgdir/usr/share/xdg-desktop-portal/niri-portals.conf"
+  install -Dm644 resources/niri.service "$pkgdir/usr/lib/systemd/user/niri.service"
+  install -Dm644 resources/niri-shutdown.target "$pkgdir/usr/lib/systemd/user/niri-shutdown.target"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

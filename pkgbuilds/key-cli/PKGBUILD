@@ -1,0 +1,50 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=key-cli
+pkgver=2026.9.12
+pkgrel=1
+_commit='099621de4924aa6b0827f36a58dcf4d5b6ae167e'
+pkgdesc='Clavis command interface, system metrics and independent desktop backends'
+arch=('x86_64')
+url='https://github.com/rf-2027/PJ-NIRI-fo-key-cli'
+license=('GPL-3.0-or-later')
+depends=(
+  'python'
+  'python-evdev'
+  'python-pyudev'
+  'cliphist'
+  'wl-clipboard'
+  'fd'
+  'systemd'
+  'glib2'
+  'qt6-base'
+)
+makedepends=(
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-wheel'
+  'cmake'
+  'ninja'
+  'qt6-base'
+)
+source=("${pkgname}-${_commit}.tar.gz::${url}/archive/${_commit}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "PJ-NIRI-fo-key-cli-${_commit}"
+  python -m build --wheel --no-isolation
+  cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBEXECDIR=lib -DBUILD_TESTING=OFF
+  cmake --build native/build
+}
+
+package() {
+  cd "PJ-NIRI-fo-key-cli-${_commit}"
+  python -m installer --destdir="$pkgdir" --prefix=/usr dist/*.whl
+  DESTDIR="$pkgdir" cmake --install native/build
+  install -Dm644 systemd/user/clavis-clipboard.service "$pkgdir/usr/lib/systemd/user/clavis-clipboard.service"
+  install -Dm644 completions/key.fish "$pkgdir/usr/share/fish/vendor_completions.d/key.fish"
+  install -Dm644 packaging/udev/71-clavis-keyboard-leds.rules "$pkgdir/usr/lib/udev/rules.d/71-clavis-keyboard-leds.rules"
+  install -Dm644 docs/installation.md "$pkgdir/usr/share/doc/key-cli/installation.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
