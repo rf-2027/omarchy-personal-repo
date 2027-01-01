@@ -179,7 +179,7 @@ for f in $BIG; do
   if ! grep -qx "$f" <<<"$existing"; then
     gh release upload pkg-stable -R "$REPO_SLUG" "$f"
   fi
-  if [[ $DB_UNCHANGED -eq 0 ]] || ! grep -qx "$f.sig" <<<"$existing"; then
+  if ! grep -qx "$f.sig" <<<"$existing" || printf '%s\n' "${BUILT[@]}" "${RESIGNED[@]}" | grep -Fqx -- "$f"; then
     gh release upload pkg-stable -R "$REPO_SLUG" "$f.sig" --clobber
   fi
 done
