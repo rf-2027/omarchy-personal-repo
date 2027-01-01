@@ -45,6 +45,61 @@
       "repo": "bukanero-arch",
       "branch": "main",
       "package": "bukanero-bin"
+    },
+    {
+      "repo": "aur-workstation-converge-arch",
+      "branch": "main",
+      "package": "workstation-converge"
+    },
+    {
+      "repo": "aur-stack-update-arch",
+      "branch": "main",
+      "package": "rf-stack-update"
+    },
+    {
+      "repo": "aur-forkhub-arch",
+      "branch": "main",
+      "package": "forkhub"
+    },
+    {
+      "repo": "aur-shared_dir-arch",
+      "branch": "master",
+      "package": "shared_dir"
+    },
+    {
+      "repo": "aur-google-dev-arch",
+      "branch": "main",
+      "package": "google-dev"
+    },
+    {
+      "repo": "aur-synchub-arch",
+      "branch": "main",
+      "package": "synchub"
+    },
+    {
+      "repo": "aur-secrets-arch",
+      "branch": "main",
+      "package": "aur-secrets"
+    },
+    {
+      "repo": "aur-yt-tools-arch",
+      "branch": "main",
+      "package": "aur-yt-tools"
+    },
+    {
+      "repo": "aur-vscode-config-arch",
+      "branch": "main",
+      "package": "vscode-config"
+    },
+    {
+      "repo": "aur-night-shutdown-arch",
+      "branch": "main",
+      "package": "rf-night-shutdown"
+    },
+    {
+      "repo": "aur-brief-table-arch",
+      "branch": "main",
+      "package": "brief-table"
     }
   ]
 }
