@@ -1,0 +1,45 @@
+_ensure_rclone_conf() {
+  local root="${SYNCHUB_INSTALL_ROOT:-}"
+  local rclone_dir="${root}/etc/rclone"
+  local rclone_conf="${rclone_dir}/rclone.conf"
+
+  install -d -m 0755 "$rclone_dir"
+  if [[ ! -e "$rclone_conf" ]]; then
+    install -m 0660 -o root -g wheel /dev/null "$rclone_conf"
+  fi
+}
+
+_ensure_fuse_conf() {
+  local root="${SYNCHUB_INSTALL_ROOT:-}"
+  local fuse_conf="${root}/etc/fuse.conf"
+  local template="${root}/usr/share/synchub/fuse.conf"
+
+  install -d -m 0755 "${root}/etc"
+  if [[ ! -f "$fuse_conf" ]]; then
+    install -m 0644 -o root -g root "$template" "$fuse_conf"
+  elif grep -Eq '^[[:space:]]*user_allow_other[[:space:]]*$' "$fuse_conf"; then
+    return 0
+  elif grep -Eq '^[[:space:]]*#[[:space:]]*user_allow_other[[:space:]]*$' "$fuse_conf"; then
+    sed -i -E 's/^[[:space:]]*#[[:space:]]*user_allow_other[[:space:]]*$/user_allow_other/' "$fuse_conf"
+  else
+    printf '\nuser_allow_other\n' >> "$fuse_conf"
+  fi
+}
+
+_ensure_skel_rclone_link() {
+  local root="${SYNCHUB_INSTALL_ROOT:-}"
+  local skel_dir="${root}/etc/skel/.config/rclone"
+
+  install -d -m 0755 "$skel_dir"
+  ln -sfn /etc/rclone/rclone.conf "${skel_dir}/rclone.conf"
+}
+
+post_install() {
+  _ensure_rclone_conf
+  _ensure_fuse_conf
+  _ensure_skel_rclone_link
+}
+
+post_upgrade() {
+  post_install
+}
