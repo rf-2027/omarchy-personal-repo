@@ -1,0 +1,73 @@
+# Maintainer: Roberto Flores <25asab015@ujmd.edu.sv>
+pkgname=haku-tools
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Unified haku workstation utilities (brief-table, rf-night-shutdown, yt-tools, vscode-config)'
+arch=('x86_64')
+url='https://github.com/haku-os/haku-arch'
+license=('MIT')
+options=('!debug')
+depends=(
+  'bash'
+  'coreutils'
+  'systemd'
+  'yt-dlp'
+  'ffmpeg'
+  'aria2'
+  'deno'
+  'python'
+  'python-curl_cffi'
+  'python-mutagen'
+  'python-secretstorage'
+)
+optdepends=(
+  'libnotify: notificaciones gráficas de aviso a 15 y 5 minutos (rf-night-shutdown)'
+  'visual-studio-code-bin: instalación automática de extensiones con code (vscode-config)'
+  'procps-ng: detección de VS Code en ejecución con pgrep (vscode-config)'
+)
+makedepends=('go')
+provides=('brief-table' 'rf-night-shutdown' 'aur-yt-tools' 'vscode-config')
+conflicts=('brief-table' 'rf-night-shutdown' 'aur-yt-tools' 'vscode-config')
+replaces=('brief-table' 'rf-night-shutdown' 'aur-yt-tools' 'vscode-config')
+
+_brief_commit='801e9df24cd082207635a40442e456251166a2a2'
+_night_commit='5edcb596c262dd8a865a4780f15ca07026ca62f6'
+_yt_commit='eb76aed94036824ff8824fcf72e2c188012ddc21'
+_vscode_commit='ca11793addaffd838083f879b82d4ec434ee8353'
+
+source=(
+  "brief-table-${_brief_commit}.tar.gz::https://github.com/robert-flo/aur-brief-table/archive/${_brief_commit}.tar.gz"
+  "rf-night-shutdown-${_night_commit}.tar.gz::https://github.com/robert-flo/aur-night-shutdown/archive/${_night_commit}.tar.gz"
+  "aur-yt-tools-${_yt_commit}.tar.gz::https://github.com/robert-flo/aur-yt-tools/archive/${_yt_commit}.tar.gz"
+  "vscode-config-${_vscode_commit}.tar.gz::https://github.com/robert-flo/aur-vscode-config/archive/${_vscode_commit}.tar.gz"
+)
+sha256sums=(
+  'bf6d7bcaf00577fe3b82dc1fa55224634f3a822d5b65154feb13b22b2f5a72a8'
+  'c185cf223daeee83d99bf82d6e91d490f13b87b2a14104ec8948f86e767297e4'
+  '42cc92a73cd9a3a50628a81a3ae20d0485adb8410c99221613631e9895337885'
+  '1ca90b9d68c3366e9be2b246d35175d893e141f5c5523f7d704849b530ac0766'
+)
+
+build() {
+  cd "${srcdir}/aur-brief-table-${_brief_commit}"
+  export CGO_ENABLED=0
+  go build -trimpath -o brief-table .
+}
+
+package() {
+  # 1. brief-table
+  install -Dm755 "${srcdir}/aur-brief-table-${_brief_commit}/brief-table" "${pkgdir}/usr/bin/brief-table"
+  install -Dm644 "${srcdir}/aur-brief-table-${_brief_commit}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.brief-table"
+
+  # 2. rf-night-shutdown
+  make -C "${srcdir}/aur-night-shutdown-${_night_commit}" DESTDIR="${pkgdir}" PREFIX=/usr install
+  install -Dm644 "${srcdir}/aur-night-shutdown-${_night_commit}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.rf-night-shutdown"
+
+  # 3. aur-yt-tools
+  make -C "${srcdir}/aur-yt-tools-${_yt_commit}" DESTDIR="${pkgdir}" PREFIX=/usr install
+  install -Dm644 "${srcdir}/aur-yt-tools-${_yt_commit}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.aur-yt-tools"
+
+  # 4. vscode-config
+  make -C "${srcdir}/aur-vscode-config-${_vscode_commit}" DESTDIR="${pkgdir}" PREFIX=/usr install
+  install -Dm644 "${srcdir}/aur-vscode-config-${_vscode_commit}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.vscode-config"
+}
