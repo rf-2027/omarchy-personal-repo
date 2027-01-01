@@ -7,6 +7,7 @@ pkgdesc='Clavis command interface, system metrics and independent desktop backen
 arch=('x86_64')
 url='https://github.com/rf-2027/PJ-NIRI-fo-key-cli'
 license=('GPL-3.0-or-later')
+options=('!debug')
 depends=(
   'python'
   'python-evdev'

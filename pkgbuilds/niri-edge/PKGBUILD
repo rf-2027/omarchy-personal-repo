@@ -7,6 +7,7 @@ pkgdesc='Scrollable-tiling Wayland compositor (niri-edge personal fork)'
 arch=('x86_64')
 url='https://github.com/rf-2027/PJ-NIRI-fo-niri-edge'
 license=('GPL-3.0-or-later')
+options=('!lto' '!debug')
 depends=(
   'cairo'
   'glib2'
