@@ -1,7 +1,7 @@
 pkgname=workstation-converge
 pkgver=0.2.0
-pkgrel=18
-_commit=821ef1ad67c64819529ee9e4ba55d7d481e069a4
+pkgrel=19
+_commit=49bc720a585642219abbba66c07a3261c6c2164d
 pkgdesc='Modular, parameterized, layered workstation convergence engine (layers 01-07)'
 arch=('any')
 url='https://github.com/robert-flo/aur-workstation-converge'
@@ -20,11 +20,12 @@ optdepends=(
   'yay: instalación de paquetes AUR'
   'curl: descarga de fondos globales configurables'
   'pciutils: detección de GPU Intel para fix i915'
+  'btrfs-progs: rollback de sesiones amnésicas sandbox'
 )
 source=(
   "${pkgname}-${_commit}.tar.gz::${url}/archive/${_commit}.tar.gz"
 )
-sha256sums=('a56531654a3c3b5832a16abad033b3bbc7deca8ae8437dc3c77b77715ff4c298')
+sha256sums=('1db4f87c870ce7c877f001a093e92e13444cbfe4fbab3a6ab14be72d4ff872d3')
 
 package() {
   local source_dir="${srcdir}/aur-${pkgname}-${_commit}"
