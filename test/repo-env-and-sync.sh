@@ -29,8 +29,8 @@ git -C "$tmp/gitrepo" remote add origin "git@github.com:rf-2027/omarchy-personal
 assert_eq "$(REPO_SLUG='' PAGES_URL='' GITHUB_REPOSITORY='' resolve_repo_slug "$tmp/gitrepo")" "rf-2027/omarchy-personal-repo" "slug desde remote SSH"
 assert_eq "$(REPO_SLUG='' PAGES_URL='' GITHUB_REPOSITORY='' resolve_pages_url "$tmp/gitrepo")" "https://rf-2027.github.io/omarchy-personal-repo/stable/x86_64" "pages url desde remote SSH"
 
-git -C "$tmp/gitrepo" remote set-url origin "https://github.com/haku-os/omarchy-personal-repo"
-assert_eq "$(REPO_SLUG='' PAGES_URL='' GITHUB_REPOSITORY='' resolve_pages_url "$tmp/gitrepo")" "https://haku-os.github.io/omarchy-personal-repo/stable/x86_64" "pages url desde remote HTTPS"
+git -C "$tmp/gitrepo" remote set-url origin "https://github.com/haku-os/haku-arch"
+assert_eq "$(REPO_SLUG='' PAGES_URL='' GITHUB_REPOSITORY='' resolve_pages_url "$tmp/gitrepo")" "https://haku-os.github.io/haku-arch/stable/x86_64" "pages url desde remote HTTPS"
 
 # 3. Overrides explicitos ganan y quitan slash final en PAGES_URL.
 assert_eq "$(REPO_SLUG="custom/repo" GITHUB_REPOSITORY="rf-2027/x" resolve_repo_slug "$tmp/gitrepo")" "custom/repo" "override REPO_SLUG"

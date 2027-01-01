@@ -1,6 +1,6 @@
 name: Sync -arch PKGBUILDs
 
-# Opción A: omarchy-personal-repo es el único publicador a gh-pages.
+# Opción A: haku-arch es el único publicador a gh-pages.
 # Este workflow sincroniza los PKGBUILD desde los repos *-arch públicos
 # hacia pkgbuilds/<pkg>/PKGBUILD cuando cambia su versión, y dispara
 # release.yml con GITHUB_TOKEN (actions:write).

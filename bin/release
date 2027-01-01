@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Construye, firma y arma el repo pacman [omarchy-personal] desde pkgbuilds/.
+# Construye, firma y arma el repo pacman [haku-arch] desde pkgbuilds/.
 # Corre igual en CI (release.yml) y en local (fallback, ADR-0001).
 #
 # Uso: bin/release [--publish] [--out DIR]
@@ -8,18 +8,18 @@
 #              y sube los paquetes >90MB al release pkg-stable (gh, GH_TOKEN).
 # Entorno:
 #   GPG_PRIVATE_KEY  (CI) clave privada exportada; se importa a un GNUPGHOME temporal.
-#   GPG_KEY_ID       (local) id de la clave ya presente en tu keyring (p. ej. tras
-#                    descifrarla con age a un GNUPGHOME efimero). Sin clave: dry-run sin firmas.
+#   GPG_KEY_ID       (local) id de la clave ya presente en tu keyring. Sin clave: dry-run sin firmas.
 #   CONTAINER_ENGINE docker (default) o podman.
 # Reglas: un paquete cuya version ya esta en la db publicada NO se reconstruye;
-# se reutiliza el archivo publicado (mismo binario, misma firma). Solo se
-# construye lo que cambio de pkgver/pkgrel.
+# se reutiliza el archivo publicado (mismo binario, misma firma). Si ningun paquete
+# cambio ni se agrego/elimino, la publicacion es 100% idempotente (0 commits en gh-pages).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck source=lib/repo-env.sh
 source "$ROOT/bin/lib/repo-env.sh"
 REPO_SLUG="$(resolve_repo_slug "$ROOT")"
 PAGES_URL="$(resolve_pages_url "$ROOT")"
+REPO_NAME="${REPO_NAME:-haku-arch}"
 ENGINE="${CONTAINER_ENGINE:-docker}"
 IMAGE="${IMAGE:-archlinux:base-devel}"
 BIG_BYTES=$((90*1024*1024))
@@ -33,7 +33,9 @@ rm -rf "$OUT"; mkdir -p "$REPO" "$WORK"
 # --- clave de firma ---------------------------------------------------------
 SIGN=0
 if [[ -n "${GPG_PRIVATE_KEY:-}" ]]; then
-  export GNUPGHOME="$(mktemp -d)"; chmod 700 "$GNUPGHOME"
+  GNUPGHOME="$(mktemp -d)"
+  export GNUPGHOME
+  chmod 700 "$GNUPGHOME"
   gpg --batch --quiet --import <<<"$GPG_PRIVATE_KEY"
   GPG_KEY_ID="$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^sec/{print $5; exit}')"
 fi
@@ -45,15 +47,21 @@ signed_by_current() { gpg --batch --status-fd 1 --verify "$1.sig" "$1" 2>/dev/nu
 
 # --- estado publicado -------------------------------------------------------
 declare -A PUB=()   # filename -> 1
-if curl -fsSL -o "$WORK/cur.db" "$PAGES_URL/omarchy-personal.db"; then
-  while read -r f; do PUB["$f"]=1; done < <(tar -xOf "$WORK/cur.db" --wildcards '*/desc' | awk '/^%FILENAME%$/{getline; print}')
+CUR_DB_NATIVE=0
+if curl -fsSL -o "$WORK/cur.db" "$PAGES_URL/${REPO_NAME}.db"; then
+  CUR_DB_NATIVE=1
+elif curl -fsSL -o "$WORK/cur.db" "$PAGES_URL/omarchy-personal.db"; then
+  echo "==> migrando desde omarchy-personal.db hacia ${REPO_NAME}.db"
+fi
+if [[ -f "$WORK/cur.db" ]]; then
+  while read -r f; do
+    [[ -n "$f" ]] && PUB["$f"]=1
+  done < <(tar -xOf "$WORK/cur.db" --wildcards '*/desc' | awk '/^%FILENAME%$/{getline; print}')
 fi
 echo "==> db publicada: ${#PUB[@]} paquetes"; printf '    %s\n' "${!PUB[@]}" | sort
 
 # --- version guard: omarchy personal >= estable oficial ----------------------
 pkgfiles() { # dir -> nombres de archivo esperados
-  # PKGBUILDs de upstream usan $CARCH; con set -u el source moria en silencio y el
-  # paquete se omitia de la db (omarchy-settings 4.0.6-105). Falla fuerte si no hay pkgname.
   ( cd "$1"; set +u; CARCH=x86_64; source ./PKGBUILD >/dev/null 2>&1
     [[ -n "${pkgname:-}" ]] || { echo "FAIL: no pude leer $1/PKGBUILD" >&2; exit 1; }
     a=x86_64; [[ " ${arch[*]} " == *" any "* ]] && a=any
@@ -71,9 +79,9 @@ if [[ -f "$ROOT/pkgbuilds/omarchy/PKGBUILD" ]]; then
   fi
 fi
 
-# El repo es privado: los assets de pkg-stable se bajan con gh (GH_TOKEN), no con curl.
 fetch() { curl -fsSL -o "$REPO/$1" "$PAGES_URL/$1" 2>/dev/null && return 0
   gh release download pkg-stable -R "$REPO_SLUG" -p "$1" -D "$REPO" --clobber; }
+
 # --- reusar o construir ------------------------------------------------------
 BUILT=(); RESIGNED=()
 for d in "$ROOT"/pkgbuilds/*/; do
@@ -83,8 +91,6 @@ for d in "$ROOT"/pkgbuilds/*/; do
     if [[ -n "${PUB[$f]:-}" ]]; then
       echo "==> $name: reusa $f"
       fetch "$f"; fetch "$f.sig"
-      # Rotacion de clave (ADR-0002): si la firma publicada no es de la clave
-      # actual, se refirma el mismo binario.
       if [[ $SIGN -eq 1 ]] && ! signed_by_current "$REPO/$f"; then
         echo "==> $name: refirma $f con $GPG_KEY_ID"; sign "$REPO/$f"; RESIGNED+=("$f"); fi
     else need=1; fi
@@ -107,7 +113,6 @@ for d in "$ROOT"/pkgbuilds/*/; do
 done
 
 # --- guard: ningun ravn-* puede instalar archivos de omarchy/omarchy-settings --
-# pacman aborta con "conflicting files" (ravn-webapps 1.1.0 vs omarchy-settings).
 pkglist() { tar --zstd -tf "$1" | grep -v '/$' | grep -v '^\.' | sort -u; }
 base="$(for f in "$REPO"/omarchy-[0-9]*.pkg.tar.zst "$REPO"/omarchy-settings-[0-9]*.pkg.tar.zst; do
   [[ -f "$f" ]] && pkglist "$f"; done | sort -u)"
@@ -124,27 +129,43 @@ done
 [[ $overlap -eq 0 ]] || { echo "FAIL guard: solapamiento de archivos con omarchy/omarchy-settings"; exit 1; }
 echo "==> guard: sin solapamiento ravn-* vs omarchy/omarchy-settings"
 
-# --- db (repo-add en contenedor, firmas en el host) ---------------------------
-$ENGINE run --rm -v "$REPO:/r" -w /r "$IMAGE" bash -euc 'repo-add -q omarchy.db.tar.zst *.pkg.tar.zst; chown -R '"$(id -u):$(id -g)"' /r'
+# --- db (idempotente si ningun paquete cambio) --------------------------------
 cd "$REPO"
-for k in db files; do
-  rm -f omarchy.$k; cp omarchy.$k.tar.zst omarchy.$k; cp omarchy.$k.tar.zst omarchy-personal.$k
-  rm -f omarchy.$k.tar.zst.old
-done
-# Firmar también la DB/files. Hace falta mientras la flota aún use
-# DatabaseOptional: un -Sy que baja DB nueva sin .sig deja el .sig viejo en
-# caché y pacman reporta "signature is invalid" (bloquea el update que
-# instalaría DatabaseNever). Tras migrations/1796484078 el cliente ignora la
-# firma de la DB; los .pkg.tar.zst son la confianza real.
-if [[ $SIGN -eq 1 ]]; then
-  for f in omarchy.db omarchy.files omarchy-personal.db omarchy-personal.files; do
-    sign --armor --output "$f.sig" "$f"
-  done
+want_set="$(printf '%s\n' ./*.pkg.tar.zst | sed 's|^\./||' | sort)"
+pub_set="$(printf '%s\n' "${!PUB[@]}" | sed '/^$/d' | sort)"
+DB_UNCHANGED=0
+if [[ $CUR_DB_NATIVE -eq 1 && ${#BUILT[@]} -eq 0 && ${#RESIGNED[@]} -eq 0 && "$want_set" == "$pub_set" ]]; then
+  if curl -fsSL -o "${REPO_NAME}.db.tar.zst" "$PAGES_URL/${REPO_NAME}.db.tar.zst" \
+     && curl -fsSL -o "${REPO_NAME}.files.tar.zst" "$PAGES_URL/${REPO_NAME}.files.tar.zst" \
+     && curl -fsSL -o "${REPO_NAME}.db" "$PAGES_URL/${REPO_NAME}.db" \
+     && curl -fsSL -o "${REPO_NAME}.files" "$PAGES_URL/${REPO_NAME}.files" \
+     && curl -fsSL -o "${REPO_NAME}.db.sig" "$PAGES_URL/${REPO_NAME}.db.sig" \
+     && curl -fsSL -o "${REPO_NAME}.files.sig" "$PAGES_URL/${REPO_NAME}.files.sig"; then
+    if [[ $SIGN -eq 0 ]] || (signed_by_current "$REPO/${REPO_NAME}.db" && signed_by_current "$REPO/${REPO_NAME}.files"); then
+      DB_UNCHANGED=1
+      echo "==> db sin cambios: se reutiliza ${REPO_NAME}.{db,files} publicados (100% idempotente)"
+    fi
+  fi
 fi
+
+if [[ $DB_UNCHANGED -eq 0 ]]; then
+  $ENGINE run --rm -v "$REPO:/r" -w /r "$IMAGE" bash -euc "repo-add -q ${REPO_NAME}.db.tar.zst *.pkg.tar.zst; chown -R $(id -u):$(id -g) /r"
+  for k in db files; do
+    rm -f "${REPO_NAME}.$k"
+    cp "${REPO_NAME}.$k.tar.zst" "${REPO_NAME}.$k"
+    rm -f "${REPO_NAME}.$k.tar.zst.old"
+  done
+  if [[ $SIGN -eq 1 ]]; then
+    for f in "${REPO_NAME}.db" "${REPO_NAME}.files"; do
+      sign --armor --output "$f.sig" "$f"
+    done
+  fi
+fi
+
 echo "==> construidos: ${BUILT[*]:-(ninguno)}"
 echo "==> refirmados: ${RESIGNED[*]:-(ninguno)}"
 echo "==> arbol final:"; ls -l "$REPO"
-echo "==> db resultante:"; tar -xOf omarchy-personal.db --wildcards '*/desc' | awk '/^%FILENAME%$/{getline; print "    "$0}' | sort
+echo "==> db resultante:"; tar -xOf "${REPO_NAME}.db" --wildcards '*/desc' | awk '/^%FILENAME%$/{getline; print "    "$0}' | sort
 
 [[ $PUBLISH -eq 1 ]] || { echo "==> dry-run: nada publicado"; exit 0; }
 
@@ -152,22 +173,31 @@ echo "==> db resultante:"; tar -xOf omarchy-personal.db --wildcards '*/desc' | a
 : "${PAGES_DIR:?PAGES_DIR (checkout de gh-pages) requerido para --publish}"
 BIG="$(find . -maxdepth 1 -name '*.pkg.tar.zst' -size +${BIG_BYTES}c -printf '%f\n' | sort)"
 gh release view pkg-stable -R "$REPO_SLUG" >/dev/null 2>&1 || \
-  gh release create pkg-stable -R "$REPO_SLUG" --title "Paquetes grandes del repo personal" --notes "Assets >90MB, segundo Server de [omarchy-personal]."
+  gh release create pkg-stable -R "$REPO_SLUG" --title "Paquetes grandes de ${REPO_NAME}" --notes "Assets >90MB, segundo Server de [${REPO_NAME}]."
 existing="$(gh release view pkg-stable -R "$REPO_SLUG" --json assets -q '.assets[].name')"
 for f in $BIG; do
-  grep -qx "$f" <<<"$existing" || gh release upload pkg-stable -R "$REPO_SLUG" "$f"
-  gh release upload pkg-stable -R "$REPO_SLUG" "$f.sig" --clobber
+  if ! grep -qx "$f" <<<"$existing"; then
+    gh release upload pkg-stable -R "$REPO_SLUG" "$f"
+  fi
+  if [[ $DB_UNCHANGED -eq 0 ]] || ! grep -qx "$f.sig" <<<"$existing"; then
+    gh release upload pkg-stable -R "$REPO_SLUG" "$f.sig" --clobber
+  fi
 done
 # Los assets viejos NO se borran aqui: la db vieja los referencia hasta que Pages
 # sirva la nueva. bin/prune-assets lo hace despues de validar Pages.
 printf '%s\n' $BIG > "$OUT/big.txt"
 dst="$PAGES_DIR/stable/x86_64"; rm -rf "$dst"; mkdir -p "$dst"
-for f in *; do if [[ -n "$BIG" ]] && grep -Fqx -- "${f%.sig}" <<<"$BIG"; then continue; fi; cp -a "$f" "$dst/"; done
+for f in *; do
+  if [[ -n "$BIG" ]] && grep -Fqx -- "${f%.sig}" <<<"$BIG"; then continue; fi
+  cp -a "$f" "$dst/"
+done
 # Clave publica de firma servida en Pages (keys/), fuente: keys/ de main.
 rm -rf "$PAGES_DIR/keys"; cp -a "$ROOT/keys" "$PAGES_DIR/keys"
 cd "$PAGES_DIR"; git add -A stable keys
-if git diff --cached --quiet; then echo "==> gh-pages sin cambios"; else
-  git commit -qm "publish: $(cd "$ROOT"; git rev-parse --short HEAD)
-
-agente: ceo · plataforma: Grok Bot"
-  git push -q origin HEAD:gh-pages; echo "==> gh-pages publicado"; fi
+if git diff --cached --quiet; then
+  echo "==> gh-pages sin cambios"
+else
+  git commit -qm "publish: $(cd "$ROOT"; git rev-parse --short HEAD)"
+  git push -q origin HEAD:gh-pages
+  echo "==> gh-pages publicado"
+fi

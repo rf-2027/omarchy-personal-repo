@@ -1,15 +1,14 @@
 name: Release
 
-# ADR-0001 (opcion D). Unico workflow del repo de fuentes.
+# Fabrica pacman firmada de [haku-arch] (ADR-0001).
 # - pull_request: dry-run (construye lo nuevo, arma la db, no firma ni publica).
 # - push a main en pkgbuilds/** o bin/** y workflow_dispatch: firma y publica a
-#   gh-pages + release pkg-stable con GITHUB_TOKEN. Sin cron, sin rebase, sin
-#   pushes a otros repos.
+#   gh-pages + release pkg-stable con GITHUB_TOKEN.
 on:
   pull_request:
   push:
     branches: [main]
-    paths: ['pkgbuilds/**', 'bin/**']
+    paths: ['pkgbuilds/**', 'bin/**', 'keys/**']
   workflow_dispatch:
     inputs:
       dry_run:
@@ -79,9 +78,9 @@ jobs:
           source bin/lib/repo-env.sh
           base="$(resolve_pages_url .)"
           echo "==> validando Pages en $base"
-          want="$(tar -xOf "$RUNNER_TEMP/out/stable/x86_64/omarchy-personal.db" --wildcards '*/desc' | awk '/^%FILENAME%$/{getline;print}' | sort)"
+          want="$(tar -xOf "$RUNNER_TEMP/out/stable/x86_64/haku-arch.db" --wildcards '*/desc' | awk '/^%FILENAME%$/{getline;print}' | sort)"
           for i in $(seq 1 45); do
-            got="$(curl -fsSL "$base/omarchy-personal.db" 2>/dev/null | tar -xOf - --zstd --wildcards '*/desc' 2>/dev/null | awk '/^%FILENAME%$/{getline;print}' | sort || true)"
+            got="$(curl -fsSL "$base/haku-arch.db" 2>/dev/null | tar -xOf - --zstd --wildcards '*/desc' 2>/dev/null | awk '/^%FILENAME%$/{getline;print}' | sort || true)"
             [[ "$got" == "$want" ]] && { echo "OK: Pages sirve la db nueva"; echo "$got"; exit 0; }
             sleep 20
           done
