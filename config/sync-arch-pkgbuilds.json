@@ -80,6 +80,11 @@
       "repo": "aur-secrets-arch",
       "branch": "main",
       "package": "aur-secrets"
+    },
+    {
+      "repo": "aur-yt-tools-arch",
+      "branch": "main",
+      "package": "aur-yt-tools"
     }
   ]
 }
