@@ -1,6 +1,6 @@
 pkgname=rf-stack-update
-pkgver=0.1.2
-pkgrel=2
+pkgver=0.1.3
+pkgrel=1
 pkgdesc='Selective hourly updater for AI agents and priority developer tools with systemd user timer'
 arch=('any')
 url='https://github.com/robert-flo/aur-stack-update'
@@ -17,7 +17,7 @@ source=(
   "${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
 )
 sha256sums=(
-  'b0c10c0ec59ba69f2f8fc5a88f2ac65acace8dceba01de82a1a7dcfc1db285e2'
+  'dfbf57e324be07f33102c695c27252006ba9da9300cef92476de947439737058'
 )
 
 package() {
