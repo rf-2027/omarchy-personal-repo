@@ -1,7 +1,7 @@
 pkgname=workstation-converge
 pkgver=0.2.0
-pkgrel=20
-_commit=46490b6a1cae2db7016ba45a7577c00479c87182
+pkgrel=21
+_commit=e440ea9299359491108ef32d801a416d0141a392
 pkgdesc='Modular, parameterized, layered workstation convergence engine (layers 01-07)'
 arch=('any')
 url='https://github.com/robert-flo/aur-workstation-converge'
@@ -10,7 +10,7 @@ options=('!debug')
 backup=(
   'etc/workstation-converge/sudoers.json'
 )
-depends=('bash' 'git' 'acl' 'jq' 'rsync' 'systemd' 'openssl' 'sudo')
+depends=('bash' 'git' 'acl' 'jq' 'python' 'python-yaml' 'rsync' 'systemd' 'openssl' 'sudo')
 optdepends=(
   'chezmoi: orquestación de dotfiles desde repositorios propios'
   'forkhub: gestión y sincronización de flota de forks (dúo aur-forkhub)'
@@ -25,7 +25,7 @@ optdepends=(
 source=(
   "${pkgname}-${_commit}.tar.gz::${url}/archive/${_commit}.tar.gz"
 )
-sha256sums=('02a6dadc68592406f52f14f77272201bd2b27fae33dc3191e64c2d03c0e45c95')
+sha256sums=('62e124eb5bf44125baab338b9073f87bc4cbb8db0e25b493341e2625212564c4')
 
 package() {
   local source_dir="${srcdir}/aur-${pkgname}-${_commit}"
